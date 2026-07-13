@@ -4,9 +4,9 @@ import { Container } from 'react-bootstrap';
 const About = () => {
   return (
     <Container className="py-5">
-      <h1 className="display-4 fw-bold text-primary mb-4">About Student ERP</h1>
+      <h1 className="display-4 fw-bold text-primary mb-4">About EduSphere ERP</h1>
       <p className="lead text-muted">
-        Our Student ERP system is a comprehensive management solution designed to simplify 
+        Our EduSphere ERP system is a comprehensive management solution designed to simplify 
         the complex tasks of educational institutions. Founded in 2026, we aim to provide 
         the best-in-class tools for students, teachers, and administrators.
       </p>

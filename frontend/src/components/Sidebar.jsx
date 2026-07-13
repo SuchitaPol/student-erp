@@ -15,15 +15,16 @@ import {
   Calendar,
   DollarSign,
   BookOpen,
-  UserPlus
+  UserPlus,
+  X
 } from 'lucide-react';
 
-const Sidebar = ({ role }) => {
+const Sidebar = ({ role, isOpen, onClose }) => {
   const location = useLocation();
 
   const menuConfigs = {
     admin: [
-      { name: 'Dashboard', path: '/admin-dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
+      { name: 'Dashboard', path: '/admin/dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
       { name: 'Fees Management', path: '/fees', icon: <DollarSign className="me-2" size={20} /> },
       { name: 'Courses', path: '/courses', icon: <BookOpen className="me-2" size={20} /> },
       { name: 'Admission Leads', path: '/admission-leads', icon: <UserPlus className="me-2" size={20} /> },
@@ -32,7 +33,7 @@ const Sidebar = ({ role }) => {
       { name: 'Reports', path: '/reports', icon: <FileText className="me-2" size={20} /> },
     ],
     teacher: [
-      { name: 'Dashboard', path: '/teacher-dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
+      { name: 'Dashboard', path: '/teacher/dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
       { name: 'Mark Attendance', path: '/attendance', icon: <CalendarCheck className="me-2" size={20} /> },
       { name: 'View Students', path: '/view-students', icon: <Users className="me-2" size={20} /> },
       { name: 'Session Logs', path: '/class-schedules', icon: <Calendar className="me-2" size={20} /> },
@@ -41,15 +42,15 @@ const Sidebar = ({ role }) => {
       { name: 'Feedback', path: '/feedback', icon: <MessageSquare className="me-2" size={20} /> },
     ],
     student: [
-      { name: 'Dashboard', path: '/student-dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
+      { name: 'Dashboard', path: '/student/dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
       { name: 'Timetable', path: '/class-schedules', icon: <Calendar className="me-2" size={20} /> },
       { name: 'Notices', path: '/announcements', icon: <Megaphone className="me-2" size={20} /> },
       { name: 'Attendance', path: '/attendance', icon: <CalendarCheck className="me-2" size={20} /> },
       { name: 'Feedback', path: '/feedback', icon: <MessageSquare className="me-2" size={20} /> },
       { name: 'Progress', path: '/progress', icon: <LineChart className="me-2" size={20} /> },
     ],
-    counselor: [
-      { name: 'Dashboard', path: '/counselor-dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
+    counsellor: [
+      { name: 'Dashboard', path: '/counsellor/dashboard', icon: <LayoutDashboard className="me-2" size={20} /> },
       { name: 'Faculty Deployment', path: '/class-schedules', icon: <Calendar className="me-2" size={20} /> },
       { name: 'Counseling Notes', path: '/counseling-notes', icon: <FileText className="me-2" size={20} /> },
       { name: 'Student Directory', path: '/view-students', icon: <Users className="me-2" size={20} /> },
@@ -57,22 +58,26 @@ const Sidebar = ({ role }) => {
     ],
   };
 
-  const menuItems = menuConfigs[role] || [];
+  const currentRole = role ? role.toLowerCase() : '';
+  const normalizedRole = currentRole === 'counselor' ? 'counsellor' : currentRole;
+  const menuItems = menuConfigs[normalizedRole] || [];
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('isAuthenticated');
+    localStorage.clear();
   };
 
   return (
-    <div className="d-flex flex-column vh-100 p-3 text-white bg-dark shadow-2xl border-end border-white border-opacity-10" style={{ width: '280px', position: 'fixed', left: 0, top: 0, background: 'linear-gradient(180deg, #1e1b4b 0%, #4c1d95 100%)' }}>
-      <div className="d-flex align-items-center mb-4 mt-2 me-md-auto text-white text-decoration-none ps-3">
-        <div className="bg-gradient-primary p-2 rounded-3 me-3 shadow-sm animate-float">
-          <GraduationCap className="text-white" size={24} />
+    <div className={`dashboard-sidebar d-flex flex-column vh-100 p-3 text-white bg-dark shadow-2xl border-end border-white border-opacity-10 ${isOpen ? 'show' : ''}`} style={{ width: '280px', position: 'fixed', left: 0, top: 0, background: 'linear-gradient(180deg, #1e1b4b 0%, #4c1d95 100%)' }}>
+      <div className="d-flex align-items-center justify-content-between mb-4 mt-2 text-white text-decoration-none ps-3">
+        <div className="d-flex align-items-center">
+          <div className="bg-gradient-primary p-2 rounded-3 me-3 shadow-sm animate-float">
+            <GraduationCap className="text-white" size={24} />
+          </div>
+          <span className="fs-4 fw-bold text-gradient">EduSphere ERP</span>
         </div>
-        <span className="fs-4 fw-bold text-gradient">Student ERP</span>
+        <button className="btn d-lg-none text-white p-0 border-0 me-2" onClick={onClose}>
+          <X size={20} className="opacity-75" />
+        </button>
       </div>
       
       <div className="px-3 mb-4">
@@ -88,6 +93,7 @@ const Sidebar = ({ role }) => {
             <Link 
               to={item.path} 
               className={`nav-link text-white d-flex align-items-center py-3 rounded-4 transition-all ${location.pathname === item.path ? 'bg-gradient-primary shadow-lg active' : 'hover-bg-opacity opacity-75'}`}
+              onClick={onClose}
             >
               <span className={`me-3 ${location.pathname === item.path ? 'text-white' : 'text-primary'}`}>{item.icon}</span>
               <span className="fw-semibold small">{item.name}</span>

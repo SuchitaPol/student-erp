@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Card, Form, Button, Container, Row, Col, InputGroup, Alert } from 'react-bootstrap';
+import { Card, Form, Button, Container, Row, Col, Alert } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router';
-import { GraduationCap, LogIn, Mail, Lock, UserCircle, CheckCircle, AlertCircle } from 'lucide-react';
+import { GraduationCap, LogIn, Mail, Lock, CheckCircle, AlertCircle } from 'lucide-react';
+import FormInput from '../components/FormInput';
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const [role, setRole] = useState('student');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -15,6 +15,13 @@ const LoginPage = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    // Basic email validation regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
 
     try {
       const trimmedEmail = email.trim();
@@ -28,43 +35,30 @@ const LoginPage = () => {
 
       if (response.ok) {
         const data = await response.json();
-        const userRole = data.role.toLowerCase();
-
-        // Validation for Student/Teacher dropdown match
-        if (userRole === 'student' || userRole === 'teacher') {
-          if (userRole !== role.toLowerCase()) {
-            setError(`Role mismatch. You are registered as ${data.role}.`);
-            return;
-          }
-        }
-
-        console.log(`Login Successful: ${data.name} (${userRole}), Class: ${data.className || 'None'}`);
+        const userRole = data.role.toLowerCase(); // 'admin', 'teacher', 'student', 'counsellor'
 
         setSuccess(`Welcome back, ${data.name}`);
 
-        // CRITICAL: Store in localStorage BEFORE navigating
-        // Store session info
+        // Securely store credentials and JWT token in localStorage
+        localStorage.setItem('token', data.token);
         localStorage.setItem('userRole', userRole);
         localStorage.setItem('userName', data.name);
-        localStorage.setItem('userId', data.id.toString());
-        localStorage.setItem('userEmail', data.email || '');
-        localStorage.setItem('userClass', data.className || '');
-        localStorage.setItem('userSubject', data.subject || '');
+        localStorage.setItem('userEmail', data.email);
         localStorage.setItem('isAuthenticated', 'true');
 
-        // Trigger a custom event to notify App.js immediately
+        // Dispatch storage event to notify layout/header updates
         window.dispatchEvent(new Event('storage'));
 
-        // Navigate based on the role returned by the backend
+        // Automatically redirect users to their role-specific dashboard path
         setTimeout(() => {
           if (userRole === 'admin') {
-            navigate('/admin-dashboard');
-          } else if (userRole === 'counselor') {
-            navigate('/counselor-dashboard');
+            navigate('/admin/dashboard');
+          } else if (userRole === 'counsellor') {
+            navigate('/counsellor/dashboard');
           } else if (userRole === 'teacher') {
-            navigate('/teacher-dashboard');
+            navigate('/teacher/dashboard');
           } else {
-            navigate('/student-dashboard');
+            navigate('/student/dashboard');
           }
         }, 1000);
       } else {
@@ -96,7 +90,7 @@ const LoginPage = () => {
                   <div className="d-inline-flex p-3 bg-gradient-primary rounded-circle text-white shadow-lg mb-3 animate-float">
                     <GraduationCap size={48} />
                   </div>
-                  <h2 className="fw-bold mb-1 text-dark">Student ERP</h2>
+                  <h2 className="fw-bold mb-1 text-dark">EduSphere ERP</h2>
                   <p className="text-muted small text-uppercase tracking-widest">Account Login</p>
                 </div>
 
@@ -115,59 +109,25 @@ const LoginPage = () => {
                 )}
 
                 <Form onSubmit={handleLogin}>
-                  <Form.Group className="mb-4">
-                    <Form.Label className="small fw-bold text-muted text-uppercase">Email Address</Form.Label>
-                    <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                      <InputGroup.Text className="bg-light border-0 ps-3">
-                        <Mail size={18} className="text-muted" />
-                      </InputGroup.Text>
-                      <Form.Control
-                        type="email"
-                        placeholder="email@example.com"
-                        required
-                        className="border-0 py-2 focus-none"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                      />
-                    </InputGroup>
-                  </Form.Group>
+                  <FormInput
+                    label="Email Address"
+                    icon={Mail}
+                    type="email"
+                    placeholder="email@example.com"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
 
-                  <Form.Group className="mb-4">
-                    <Form.Label className="small fw-bold text-muted text-uppercase">Password</Form.Label>
-                    <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                      <InputGroup.Text className="bg-light border-0 ps-3">
-                        <Lock size={18} className="text-muted" />
-                      </InputGroup.Text>
-                      <Form.Control
-                        type="password"
-                        placeholder="••••••••"
-                        required
-                        className="border-0 py-2 focus-none"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                      />
-                    </InputGroup>
-                  </Form.Group>
-
-                  <Form.Group className="mb-4">
-                    <Form.Label className="small fw-bold text-muted text-uppercase">Log in as</Form.Label>
-                    <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                      <InputGroup.Text className="bg-light border-0 ps-3">
-                        <UserCircle size={18} className="text-muted" />
-                      </InputGroup.Text>
-                      <Form.Select
-                        className="border-0 py-2 focus-none"
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                      >
-                        <option value="student">Student</option>
-                        <option value="teacher">Teacher</option>
-                      </Form.Select>
-                    </InputGroup>
-                    <div className="mt-2 text-center">
-                      <small className="text-muted italic">Admin/Counselor accounts bypass dropdown selection.</small>
-                    </div>
-                  </Form.Group>
+                  <FormInput
+                    label="Password"
+                    icon={Lock}
+                    isPassword
+                    placeholder="••••••••"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
 
                   <div className="d-grid gap-2 mt-5">
                     <Button variant="primary" type="submit" size="lg" className="rounded-pill py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center border-0">
@@ -183,7 +143,7 @@ const LoginPage = () => {
                 </div>
               </div>
               <div className="bg-light p-3 text-center border-top">
-                <small className="text-muted">Secure Student ERP Portal © 2026</small>
+                <small className="text-muted">Secure EduSphere ERP Portal © 2026</small>
               </div>
             </Card>
           </Col>

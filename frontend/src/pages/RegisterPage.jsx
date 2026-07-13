@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, Form, Button, Container, Row, Col, InputGroup, Alert } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router';
-import { GraduationCap, User, Mail, Lock, UserCircle, CheckCircle, BookOpen } from 'lucide-react';
+import { GraduationCap, User, Mail, Lock, UserCircle, CheckCircle } from 'lucide-react';
+import FormInput from '../components/FormInput';
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -10,27 +11,13 @@ const RegisterPage = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'student',
-    className: ''
+    role: 'student'
   });
-  const [classes, setClasses] = useState([]);
   const [validated, setValidated] = useState(false);
   const [error, setError] = useState('');
   const [success, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    const fetchClasses = async () => {
-      try {
-        const response = await fetch('http://localhost:8080/api/classes');
-        if (response.ok) {
-          setClasses(await response.json());
-        }
-      } catch (err) {
-        console.error('Error fetching classes:', err);
-      }
-    };
-    fetchClasses();
-  }, []);
+
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -62,8 +49,7 @@ const RegisterPage = () => {
           name: formData.fullName,
           email: formData.email,
           password: formData.password,
-          role: formData.role,
-          className: formData.className
+          role: formData.role
         }),
       });
 
@@ -102,7 +88,7 @@ const RegisterPage = () => {
                     <GraduationCap size={40} />
                   </div>
                   <h2 className="fw-bold mb-1 text-dark">Create Account</h2>
-                  <p className="text-muted small text-uppercase tracking-widest">Join the Student ERP community</p>
+                  <p className="text-muted small text-uppercase tracking-widest">Join the EduSphere ERP community</p>
                 </div>
 
                 {success && (
@@ -119,80 +105,51 @@ const RegisterPage = () => {
                 )}
 
                 <Form noValidate validated={validated} onSubmit={handleSubmit}>
-                  <Form.Group className="mb-3">
-                    <Form.Label className="small fw-bold text-muted text-uppercase">Full Name</Form.Label>
-                    <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                      <InputGroup.Text className="bg-light border-0 ps-3">
-                        <User size={18} className="text-muted" />
-                      </InputGroup.Text>
-                      <Form.Control
-                        required
-                        type="text"
-                        name="fullName"
-                        placeholder="John Doe"
-                        className="border-0 py-2 focus-none"
-                        value={formData.fullName}
-                        onChange={handleChange}
-                      />
-                    </InputGroup>
-                  </Form.Group>
+                  <FormInput
+                    label="Full Name"
+                    icon={User}
+                    name="fullName"
+                    placeholder="John Doe"
+                    required
+                    value={formData.fullName}
+                    onChange={handleChange}
+                  />
 
-                  <Form.Group className="mb-3">
-                    <Form.Label className="small fw-bold text-muted text-uppercase">Email Address</Form.Label>
-                    <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                      <InputGroup.Text className="bg-light border-0 ps-3">
-                        <Mail size={18} className="text-muted" />
-                      </InputGroup.Text>
-                      <Form.Control
-                        required
-                        type="email"
-                        name="email"
-                        placeholder="john@example.com"
-                        className="border-0 py-2 focus-none"
-                        value={formData.email}
-                        onChange={handleChange}
-                      />
-                    </InputGroup>
-                  </Form.Group>
+                  <FormInput
+                    label="Email Address"
+                    icon={Mail}
+                    type="email"
+                    name="email"
+                    placeholder="email@example.com"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                  />
 
                   <Row>
                     <Col md={6}>
-                      <Form.Group className="mb-3">
-                        <Form.Label className="small fw-bold text-muted text-uppercase">Password</Form.Label>
-                        <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                          <InputGroup.Text className="bg-light border-0 ps-3">
-                            <Lock size={18} className="text-muted" />
-                          </InputGroup.Text>
-                          <Form.Control
-                            required
-                            type="password"
-                            name="password"
-                            placeholder="••••••••"
-                            className="border-0 py-2 focus-none"
-                            value={formData.password}
-                            onChange={handleChange}
-                          />
-                        </InputGroup>
-                      </Form.Group>
+                      <FormInput
+                        label="Password"
+                        icon={Lock}
+                        isPassword
+                        name="password"
+                        placeholder="••••••••"
+                        required
+                        value={formData.password}
+                        onChange={handleChange}
+                      />
                     </Col>
                     <Col md={6}>
-                      <Form.Group className="mb-3">
-                        <Form.Label className="small fw-bold text-muted text-uppercase">Confirm</Form.Label>
-                        <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                          <InputGroup.Text className="bg-light border-0 ps-3">
-                            <Lock size={18} className="text-muted" />
-                          </InputGroup.Text>
-                          <Form.Control
-                            required
-                            type="password"
-                            name="confirmPassword"
-                            placeholder="••••••••"
-                            className="border-0 py-2 focus-none"
-                            value={formData.confirmPassword}
-                            onChange={handleChange}
-                          />
-                        </InputGroup>
-                      </Form.Group>
+                      <FormInput
+                        label="Confirm"
+                        icon={Lock}
+                        isPassword
+                        name="confirmPassword"
+                        placeholder="••••••••"
+                        required
+                        value={formData.confirmPassword}
+                        onChange={handleChange}
+                      />
                     </Col>
                   </Row>
 
@@ -215,29 +172,7 @@ const RegisterPage = () => {
                     </InputGroup>
                   </Form.Group>
 
-                  {(formData.role === 'student' || formData.role === 'teacher') && (
-                    <Form.Group className="mb-4">
-                      <Form.Label className="small fw-bold text-muted text-uppercase">Assign Class</Form.Label>
-                      <InputGroup className="rounded-pill overflow-hidden border shadow-sm">
-                        <InputGroup.Text className="bg-light border-0 ps-3">
-                          <BookOpen size={18} className="text-muted" />
-                        </InputGroup.Text>
-                        <Form.Select
-                          name="className"
-                          className="border-0 py-2 focus-none"
-                          value={formData.className}
-                          onChange={handleChange}
-                          required
-                        >
-                          <option value="">Select a Class</option>
-                          <option value="General">General</option>
-                          {classes.map(cls => (
-                            <option key={cls.id} value={cls.name}>{cls.name}</option>
-                          ))}
-                        </Form.Select>
-                      </InputGroup>
-                    </Form.Group>
-                  )}
+
 
                   <div className="d-grid gap-2">
                     <Button variant="primary" type="submit" size="lg" className="rounded-pill py-3 fw-bold shadow-sm">

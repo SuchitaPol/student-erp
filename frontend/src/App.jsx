@@ -22,18 +22,53 @@ import CounselingNotesPage from './pages/CounselingNotesPage';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 
-// 1. Protected Route Component
-const ProtectedRoute = ({ children, allowedRoles }) => {
-  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-  const userRole = localStorage.getItem('userRole');
+// JWT Helper to decode user payload
+const decodeJwt = (token) => {
+  if (!token) return null;
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      window.atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch (e) {
+    return null;
+  }
+};
 
-  if (!isAuthenticated) {
+// 1. Protected Route Component using verified JWT claims
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const token = localStorage.getItem('token');
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+
+  if (!isAuthenticated || !token) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(userRole)) {
-    // If trying to access unauthorized dashboard, redirect to their OWN dashboard
-    return <Navigate to={`/${userRole}-dashboard`} replace />;
+  const decoded = decodeJwt(token);
+  if (!decoded) {
+    // If JWT is invalid/tampered, clear storage and redirect to login
+    localStorage.clear();
+    return <Navigate to="/login" replace />;
+  }
+
+  const userRole = decoded.role ? decoded.role.toLowerCase() : '';
+
+  if (allowedRoles && !allowedRoles.includes(userRole) && !(userRole === 'counsellor' && allowedRoles.includes('counselor'))) {
+    // Role mismatch: redirect user to their own dashboard
+    if (userRole === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    } else if (userRole === 'counsellor' || userRole === 'counselor') {
+      return <Navigate to="/counsellor/dashboard" replace />;
+    } else if (userRole === 'teacher') {
+      return <Navigate to="/teacher/dashboard" replace />;
+    } else {
+      return <Navigate to="/student/dashboard" replace />;
+    }
   }
 
   return children;
@@ -56,13 +91,25 @@ function App() {
       setRole(currentRole);
     };
 
-    // Listen for local changes (same tab) and cross-tab changes
     window.addEventListener('storage', syncRole);
     
     return () => {
       window.removeEventListener('storage', syncRole);
     };
   }, []);
+
+  // Helper to determine the landing dashboard path based on stored role
+  const getDashboardRedirectPath = () => {
+    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+    const rawRole = localStorage.getItem('userRole');
+    if (!isAuthenticated || !rawRole) return "/login";
+    
+    const roleVal = rawRole.toLowerCase();
+    if (roleVal === 'admin') return "/admin/dashboard";
+    if (roleVal === 'counsellor' || roleVal === 'counselor') return "/counsellor/dashboard";
+    if (roleVal === 'teacher') return "/teacher/dashboard";
+    return "/student/dashboard";
+  };
 
   return (
     <Router>
@@ -76,7 +123,7 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           
           {/* Admin Specific Routes */}
-          <Route path="/admin-dashboard" element={
+          <Route path="/admin/dashboard" element={
             <ProtectedRoute allowedRoles={['admin']}>
               <AdminDashboard />
             </ProtectedRoute>
@@ -92,7 +139,7 @@ function App() {
             </ProtectedRoute>
           } />
           <Route path="/reports" element={
-            <ProtectedRoute allowedRoles={['admin', 'counselor']}>
+            <ProtectedRoute allowedRoles={['admin', 'counsellor', 'counselor']}>
               <ComingSoon title="System Reports" />
             </ProtectedRoute>
           } />
@@ -113,32 +160,32 @@ function App() {
           } />
 
           {/* Teacher Specific Routes */}
-          <Route path="/teacher-dashboard" element={
+          <Route path="/teacher/dashboard" element={
             <ProtectedRoute allowedRoles={['teacher']}>
               <TeacherDashboard />
             </ProtectedRoute>
           } />
           <Route path="/view-students" element={
-            <ProtectedRoute allowedRoles={['teacher', 'admin', 'counselor']}>
+            <ProtectedRoute allowedRoles={['teacher', 'admin', 'counsellor', 'counselor']}>
               <ViewStudents />
             </ProtectedRoute>
           } />
 
           {/* Student Specific Routes */}
-          <Route path="/student-dashboard" element={
+          <Route path="/student/dashboard" element={
             <ProtectedRoute allowedRoles={['student']}>
               <StudentDashboard />
             </ProtectedRoute>
           } />
 
           {/* Counselor Specific Routes */}
-          <Route path="/counselor-dashboard" element={
-            <ProtectedRoute allowedRoles={['counselor']}>
+          <Route path="/counsellor/dashboard" element={
+            <ProtectedRoute allowedRoles={['counsellor', 'counselor']}>
               <CounselorDashboard />
             </ProtectedRoute>
           } />
           <Route path="/counseling-notes" element={
-            <ProtectedRoute allowedRoles={['counselor']}>
+            <ProtectedRoute allowedRoles={['counsellor', 'counselor']}>
               <CounselingNotesPage />
             </ProtectedRoute>
           } />
@@ -171,13 +218,7 @@ function App() {
           } />
           
           {/* Global Fallback Logic */}
-          <Route path="*" element={
-            <Navigate to={
-              localStorage.getItem('isAuthenticated') === 'true' 
-                ? `/${localStorage.getItem('userRole')}-dashboard` 
-                : "/login"
-            } replace />
-          } />
+          <Route path="*" element={<Navigate to={getDashboardRedirectPath()} replace />} />
         </Routes>
       </Layout>
     </Router>

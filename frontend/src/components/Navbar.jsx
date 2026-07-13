@@ -15,7 +15,7 @@ const Navbar = () => {
           <div className="bg-gradient-primary p-2 rounded-3 me-2 shadow-sm">
             <GraduationCap size={24} className="text-white" />
           </div>
-          <span className="text-gradient fs-4">Student ERP</span>
+          <span className="text-gradient fs-4">EduSphere ERP</span>
         </BootstrapNavbar.Brand>
         
         <BootstrapNavbar.Toggle aria-controls="basic-navbar-nav" className="border-0 shadow-none" />

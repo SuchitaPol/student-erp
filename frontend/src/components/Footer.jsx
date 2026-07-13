@@ -25,10 +25,10 @@ const Footer = () => {
               <div className="bg-gradient-primary p-2 rounded-3 me-2 shadow-sm">
                 <GraduationCap size={24} className="text-white" />
               </div>
-              <h4 className="fw-bold mb-0 text-gradient">Student ERP</h4>
+              <h4 className="fw-bold mb-0 text-gradient">EduSphere ERP</h4>
             </div>
             <p className="text-light opacity-75 mb-4 pe-lg-4">
-              Student ERP is a modern system designed to manage students, teachers, 
+              EduSphere ERP is a modern system designed to manage students, teachers, 
               attendance, and academic records efficiently. Empowering educational 
               institutions with digital excellence.
             </p>
@@ -119,7 +119,7 @@ const Footer = () => {
 
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-center text-light opacity-50 small">
           <p className="mb-2 mb-md-0">
-            &copy; {currentYear} Student ERP Management System. All rights reserved.
+            &copy; {currentYear} EduSphere ERP Management System. All rights reserved.
           </p>
           <div className="d-flex gap-3">
             <span className="cursor-pointer hover-white transition-all">Sitemap</span>
